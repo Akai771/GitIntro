@@ -16,6 +16,8 @@ interface Props {
   markdown: string;
   onCopy: () => void;
   mobileTab: MobileTab;
+  /** Rendered under the last section, e.g. page-level options. */
+  formFooter?: React.ReactNode;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -256,7 +258,7 @@ function Preview({ markdown, onCopy, forceView }: { markdown: string; onCopy: ()
   );
 }
 
-export default function EditingComponent({ template, data, onChange, markdown, onCopy, mobileTab }: Props) {
+export default function EditingComponent({ template, data, onChange, markdown, onCopy, mobileTab, formFooter }: Props) {
   const sections = [...template.sections].sort((a, b) => a.order - b.order);
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(sections[0]?.id ?? "");
@@ -295,6 +297,7 @@ export default function EditingComponent({ template, data, onChange, markdown, o
           {sections.map((s, i) => (
             <SectionBlock key={s.id} s={s} i={i} data={data} onChange={onChange} />
           ))}
+          {formFooter}
         </div>
       </div>
 

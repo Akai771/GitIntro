@@ -4,9 +4,10 @@ import path from "path"
 import fs from "fs"
 import tailwindcss from "@tailwindcss/vite"
 import templates from "./src/data/templateData"
+import { SITE as DEFAULT_SITE } from "./src/lib/site"
 
-// The public URL. Change it here (or set SITE_URL on Vercel) if the site moves to a new domain.
-const SITE = (process.env.SITE_URL ?? "https://gitintro-alt.vercel.app").replace(/\/$/, "")
+// SITE_URL on Vercel overrides src/lib/site.ts, e.g. for a preview domain
+const SITE = (process.env.SITE_URL ?? DEFAULT_SITE).replace(/\/$/, "")
 
 type Page = { path: string; title: string; description: string }
 

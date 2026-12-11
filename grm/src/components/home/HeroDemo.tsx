@@ -87,7 +87,7 @@ export default function HeroDemo({ theme }: { theme: Theme }) {
         return (
           <>
             <div className="gi-mask">
-            <Window url="gitintro-alt.vercel.app/editor/minimal" urlShape="pill" className="gi-win">
+            <Window url="gitintro.dev/editor/minimal" urlShape="pill" className="gi-win">
               <div className="gi-app">
                 <div className="gi-bar">
                   <div className="gi-crumb">

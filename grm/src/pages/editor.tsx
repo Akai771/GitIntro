@@ -9,11 +9,37 @@ import type { Template } from "@/templates/types";
 import EditingComponent, { type MobileTab } from "@/components/editingComponent";
 import AiPromptDialog from "@/components/AiPromptDialog";
 import { useTitle } from "@/lib/useTitle";
+import { SITE } from "@/lib/site";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 type Drafts = Record<string, Record<string, string>>;
 
 const defaults = (t: Template) => Object.fromEntries(t.sections.flatMap((s) => s.fields.map((f) => [f.id, f.defaultValue ?? ""])));
+
+// Optional credit line. Off unless the person turns it on; the setting is remembered for every template.
+const CREDIT = `\n<p align="right"><sub>Made with <a href="${SITE}/?ref=readme">GitIntro</a></sub></p>\n`;
+const withCredit = (md: string, on: boolean) => (on && md.trim() && !md.includes(new URL(SITE).host) ? `${md.trimEnd()}\n${CREDIT}` : md);
+
+function CreditToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
+  return (
+    <div className="mt-2 flex items-start justify-between gap-6 rounded-xl bg-muted/40 p-4 ring-1 ring-border">
+      <label htmlFor="credit" className="cursor-pointer">
+        <span className="block text-[13px] font-medium">Add a “Made with GitIntro” link</span>
+        <span className="mt-1 block text-xs text-muted-foreground">A small line at the bottom of your README. It helps other developers find this free tool.</span>
+      </label>
+      <button
+        id="credit"
+        type="button"
+        role="switch"
+        aria-checked={on}
+        onClick={() => set(!on)}
+        className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-primary" : "bg-border"}`}
+      >
+        <span className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-background shadow transition-transform ${on ? "translate-x-4" : ""}`} />
+      </button>
+    </div>
+  );
+}
 
 const STEPS: [string, React.ReactNode][] = [
   ["Create a repository named after your username", <>If you are <code className="rounded bg-muted px-1.5 py-0.5 text-xs">octocat</code>, the repo is <code className="rounded bg-muted px-1.5 py-0.5 text-xs">octocat/octocat</code>.</>],
@@ -56,6 +82,7 @@ function HowTo() {
 function Workspace({ template }: { template: Template }) {
   useTitle(`${template.name} – GitHub Profile README Template | GitIntro`);
   const [drafts, setDrafts] = useLocalStorage<Drafts>("readme-drafts", {});
+  const [credit, setCredit] = useLocalStorage("gitintro-credit", false);
   // The draft is read once; after that this state is the source and autosave writes it back
   const [data, setData] = useState<Record<string, string>>(() => ({ ...defaults(template), ...drafts[template.id] }));
   const [saved, setSaved] = useState(true);
@@ -75,7 +102,7 @@ function Workspace({ template }: { template: Template }) {
     return () => clearTimeout(t);
   }, [data, saved, setDrafts, template.id]);
 
-  const markdown = useMemo(() => template.generateMarkdown(data), [template, data]);
+  const markdown = useMemo(() => withCredit(template.generateMarkdown(data), credit), [template, data, credit]);
 
   const copy = useCallback(() => {
     navigator.clipboard.writeText(markdown);
@@ -126,7 +153,7 @@ function Workspace({ template }: { template: Template }) {
         </div>
       </div>
 
-      <EditingComponent template={template} data={data} onChange={onChange} markdown={markdown} onCopy={copy} mobileTab={tab} />
+      <EditingComponent template={template} data={data} onChange={onChange} markdown={markdown} onCopy={copy} mobileTab={tab} formFooter={<CreditToggle on={credit} set={setCredit} />} />
 
       {/* Phones: one pane at a time */}
       <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center lg:hidden">
