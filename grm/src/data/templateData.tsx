@@ -14,6 +14,34 @@ const templates = [
     tags: ["Creative", "Portfolio"]
   },
   {
+    id: "centered",
+    title: "Centered Card",
+    description: "A centered profile with a typing headline, badges and stats.",
+    image: "/templates/centered.png",
+    tags: ["Centered", "Animated"]
+  },
+  {
+    id: "terminal",
+    title: "Terminal",
+    description: "Your profile as a shell session, for people who live in the terminal.",
+    image: "/templates/terminal.png",
+    tags: ["Monospace", "Playful"]
+  },
+  {
+    id: "maintainer",
+    title: "Open Source Maintainer",
+    description: "Your projects with live star counts, how to help, and sponsorship.",
+    image: "/templates/maintainer.png",
+    tags: ["Open source", "Projects"]
+  },
+  {
+    id: "student",
+    title: "Student",
+    description: "What you're learning, goals for the year and what you're open to.",
+    image: "/templates/student.png",
+    tags: ["Learning", "Goals"]
+  },
+  {
     id: "technical",
     title: "Technical Writer",
     description: "Optimized for documentation and blog oriented profiles.",

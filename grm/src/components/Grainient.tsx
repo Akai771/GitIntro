@@ -204,9 +204,10 @@ const Grainient: React.FC<GrainientProps> = ({
     const mesh = new Mesh(gl, { geometry, program });
 
     const setSize = () => {
-      const rect = container.getBoundingClientRect();
-      const width = Math.max(1, Math.floor(rect.width));
-      const height = Math.max(1, Math.floor(rect.height));
+      // Layout size, not getBoundingClientRect: an ancestor's scale transform
+      // would shrink the canvas, and ResizeObserver never fires on transforms
+      const width = Math.max(1, container.clientWidth);
+      const height = Math.max(1, container.clientHeight);
       renderer.setSize(width, height);
       const res = (program.uniforms.iResolution as { value: Float32Array }).value;
       res[0] = gl.drawingBufferWidth;

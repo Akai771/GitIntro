@@ -1,5 +1,13 @@
-import type { Template } from "./types";
+import type { Template, TemplateField } from "./types";
 import { generateTechBadges } from "@/lib/badgeGenerator";
+import { STATS_THEMES, emailBadge, field, linkOrText, socialBadge, socials, statsMarkdown, statsSection } from "./shared";
+
+const project = (n: number): TemplateField[] => [
+  field(`project${n}_name`, `Project ${n} name`, "text", n === 1 ? "Lumen" : n === 2 ? "Tidepool" : "Kite"),
+  field(`project${n}_desc`, `Project ${n} description`, "textarea", "What it does and who it's for, in a sentence or two"),
+  field(`project${n}_url`, `Project ${n} link`, "url", "https://github.com/you/project"),
+  field(`project${n}_built`, `Project ${n} built with`, "text", "React, Supabase", "Short, comma-separated"),
+];
 
 export const portfolioTemplate: Template = {
   id: "portfolio",
@@ -9,306 +17,69 @@ export const portfolioTemplate: Template = {
     {
       id: "header",
       title: "Header",
-      icon: "🎨",
+      icon: "👤",
       order: 1,
       fields: [
-        {
-          id: "name",
-          label: "Your Name",
-          type: "text",
-          placeholder: "Jane Smith",
-          defaultValue: "",
-          required: true
-        },
-        {
-          id: "title",
-          label: "Professional Title",
-          type: "text",
-          placeholder: "Full Stack Developer & Designer",
-          defaultValue: ""
-        },
-        {
-          id: "banner_url",
-          label: "Banner Image URL",
-          type: "url",
-          placeholder: "https://example.com/banner.png",
-          defaultValue: "",
-          description: "Optional banner image for your profile"
-        }
-      ]
+        { ...field("name", "Your Name", "text", "Ada Okafor"), required: true },
+        field("title", "Title", "text", "Full-stack developer & designer"),
+        field("banner_url", "Banner Image URL", "url", "https://example.com/banner.png", "Optional wide image at the top"),
+      ],
     },
     {
       id: "intro",
       title: "Introduction",
-      icon: "👋",
+      icon: "💭",
       order: 2,
-      fields: [
-        {
-          id: "intro",
-          label: "Introduction",
-          type: "textarea",
-          placeholder: "Welcome to my profile! I'm passionate about...",
-          defaultValue: ""
-        }
-      ]
+      fields: [field("intro", "Introduction", "textarea", "I design and build products end to end, from the first sketch to the deploy.")],
     },
-    {
-      id: "projects",
-      title: "Featured Projects",
-      icon: "🚀",
-      order: 3,
-      fields: [
-        {
-          id: "project1_name",
-          label: "Project 1 Name",
-          type: "text",
-          placeholder: "Awesome Project",
-          defaultValue: ""
-        },
-        {
-          id: "project1_desc",
-          label: "Project 1 Description",
-          type: "textarea",
-          placeholder: "A brief description of your project",
-          defaultValue: ""
-        },
-        {
-          id: "project1_url",
-          label: "Project 1 URL",
-          type: "url",
-          placeholder: "https://github.com/username/project",
-          defaultValue: ""
-        },
-        {
-          id: "project2_name",
-          label: "Project 2 Name",
-          type: "text",
-          placeholder: "Another Cool Project",
-          defaultValue: ""
-        },
-        {
-          id: "project2_desc",
-          label: "Project 2 Description",
-          type: "textarea",
-          placeholder: "A brief description of your project",
-          defaultValue: ""
-        },
-        {
-          id: "project2_url",
-          label: "Project 2 URL",
-          type: "url",
-          placeholder: "https://github.com/username/project",
-          defaultValue: ""
-        }
-      ]
-    },
+    { id: "projects", title: "Featured Projects", icon: "🚀", order: 3, fields: [...project(1), ...project(2), ...project(3)] },
     {
       id: "skills",
       title: "Skills",
       icon: "💼",
       order: 4,
-      fields: [
-        {
-          id: "skills",
-          label: "Skills",
-          type: "list",
-          placeholder: "React, Vue, Node.js, MongoDB",
-          defaultValue: "",
-          description: "Comma-separated list of skills"
-        }
-      ]
+      fields: [field("skills", "Skills", "list", "TypeScript, React, Figma, Node.js")],
     },
-    {
-      id: "stats",
-      title: "GitHub Stats",
-      icon: "📊",
-      order: 5,
-      fields: [
-        {
-          id: "github",
-          label: "GitHub Username",
-          type: "text",
-          placeholder: "janesmith",
-          defaultValue: "",
-          description: "Your GitHub username for stats and profile link"
-        },
-        {
-          id: "show_profile_views",
-          label: "Show Profile Views Counter",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        },
-        {
-          id: "show_activity_graph",
-          label: "Show Activity Graph",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        },
-        {
-          id: "show_profile_details",
-          label: "Show Profile Details Card",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        },
-        {
-          id: "show_repos_per_language",
-          label: "Show Repos Per Language",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        },
-        {
-          id: "show_most_commit_language",
-          label: "Show Most Commit Language",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        },
-        {
-          id: "show_stats_card",
-          label: "Show Stats Card",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        },
-        {
-          id: "show_productive_time",
-          label: "Show Productive Time",
-          type: "checkbox",
-          placeholder: "",
-          defaultValue: "",
-          showWhen: "github"
-        }
-      ]
-    },
+    statsSection(5, "github"),
     {
       id: "contact",
       title: "Contact",
-      icon: "📬",
+      icon: "📫",
       order: 6,
       fields: [
-        {
-          id: "email",
-          label: "Email",
-          type: "email",
-          placeholder: "jane@example.com",
-          defaultValue: ""
-        },
-        {
-          id: "website",
-          label: "Portfolio Website",
-          type: "url",
-          placeholder: "https://janesmith.dev",
-          defaultValue: ""
-        }
-      ]
-    }
+        field("email", "Email", "email", "you@example.com"),
+        field("website", "Portfolio Website", "url", "https://yourportfolio.com"),
+        field("linkedin", "LinkedIn", "text", "username or full URL"),
+      ],
+    },
   ],
   generateMarkdown: (data) => {
-    let markdown = "";
+    let md = "";
 
-    // Banner
-    if (data.banner_url) {
-      markdown += `![Banner](${data.banner_url})\n\n`;
-    }
+    if (data.banner_url) md += `<p align="center"><img src="${data.banner_url.trim()}" alt="Banner" width="100%" /></p>\n\n`;
+    if (data.name) md += `# ${data.name.trim()}\n\n`;
+    if (data.title) md += `### ${data.title.trim()}\n\n`;
+    if (data.intro) md += `${data.intro.trim()}\n\n`;
 
-    // Header
-    if (data.name) {
-      markdown += `# ${data.name}\n\n`;
-    }
-    if (data.title) {
-      markdown += `### ${data.title}\n\n`;
-    }
-
-    // Intro
-    if (data.intro) {
-      markdown += `${data.intro}\n\n`;
-    }
-
-    // Projects
-    if (data.project1_name || data.project2_name) {
-      markdown += `## 🚀 Featured Projects\n\n`;
-      
-      if (data.project1_name) {
-        markdown += `### [${data.project1_name}](${data.project1_url || "#"})\n`;
-        if (data.project1_desc) markdown += `${data.project1_desc}\n\n`;
-      }
-      
-      if (data.project2_name) {
-        markdown += `### [${data.project2_name}](${data.project2_url || "#"})\n`;
-        if (data.project2_desc) markdown += `${data.project2_desc}\n\n`;
+    const projects = [1, 2, 3].filter((n) => data[`project${n}_name`]);
+    if (projects.length) {
+      md += `## 🚀 Featured projects\n\n`;
+      for (const n of projects) {
+        md += `### ${linkOrText(data[`project${n}_name`].trim(), data[`project${n}_url`])}\n\n`;
+        if (data[`project${n}_desc`]) md += `${data[`project${n}_desc`].trim()}\n\n`;
+        if (data[`project${n}_built`]) md += `<sub>Built with ${data[`project${n}_built`].trim()}</sub>\n\n`;
       }
     }
 
-    // Skills
-    if (data.skills) {
-      markdown += `## 💼 Skills\n\n`;
-      markdown += generateTechBadges(data.skills) + "\n\n";
-    }
+    if (data.skills) md += `## 💼 Skills\n\n${generateTechBadges(data.skills)}\n\n`;
 
-    // GitHub Stats Section
-    if (data.github) {
-      const hasAnyStats = data.show_profile_views || data.show_activity_graph || data.show_profile_details || data.show_repos_per_language || data.show_most_commit_language || data.show_stats_card || data.show_productive_time;
-      
-      if (hasAnyStats) {
-        markdown += `## 📊 GitHub Stats\n\n`;
-      }
+    md += statsMarkdown(data, data.github, STATS_THEMES.radical, "## 📊 GitHub stats");
 
-      // Profile Views
-      if (data.show_profile_views === "true") {
-        markdown += `![Profile Views](https://komarev.com/ghpvc/?username=${data.github}&color=blueviolet&style=flat-square)\n\n`;
-      }
+    const links = socials(data, ["website", "linkedin"]).map((s) => socialBadge(s));
+    if (data.github) links.push(`[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/${data.github.trim()})`);
+    if (data.email) links.unshift(emailBadge(data.email));
+    if (links.length) md += `## 📬 Get in touch\n\n${links.join(" ")}\n`;
 
-      // Activity Graph
-      if (data.show_activity_graph === "true") {
-        markdown += `![GitHub Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=${data.github}&theme=react-dark)\n\n`;
-      }
-
-      // Profile Details Card
-      if (data.show_profile_details === "true") {
-        markdown += `![Profile Details](http://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=${data.github}&theme=radical)\n\n`;
-      }
-
-      // Small cards - group horizontally
-      const smallCards = [];
-      if (data.show_repos_per_language === "true") {
-        smallCards.push(`![Repos Per Language](http://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=${data.github}&theme=radical)`);
-      }
-      if (data.show_most_commit_language === "true") {
-        smallCards.push(`![Most Commit Language](http://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=${data.github}&theme=radical)`);
-      }
-      if (data.show_stats_card === "true") {
-        smallCards.push(`![Stats](http://github-profile-summary-cards.vercel.app/api/cards/stats?username=${data.github}&theme=radical)`);
-      }
-      if (data.show_productive_time === "true") {
-        smallCards.push(`![Productive Time](http://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=${data.github}&theme=radical&utcOffset=0)`);
-      }
-      
-      if (smallCards.length > 0) {
-        markdown += `\n${smallCards.join(' ')}\n\n\n`;
-      }
-    }
-
-    // Contact
-    markdown += `## 📬 Get in Touch\n\n`;
-    const contacts = [];
-    if (data.email) contacts.push(`📧 ${data.email}`);
-    if (data.website) contacts.push(`🌐 [Portfolio](${data.website})`);
-    if (data.github) contacts.push(`💻 [GitHub](https://github.com/${data.github})`);
-    
-    if (contacts.length > 0) {
-      markdown += contacts.join(" • ") + "\n\n";
-    }
-
-    return markdown;
-  }
+    return md;
+  },
 };

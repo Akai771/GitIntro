@@ -1,224 +1,155 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useLocalStorage } from "@uidotdev/usehooks";
 import { toast } from "sonner";
+import { ArrowLeft, Download, HelpCircle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Download, 
-  Save,
-  Copy,
-  ArrowLeft,
-  CircleQuestionMark,
-} from "lucide-react";
 import { getTemplate } from "@/templates";
 import type { Template } from "@/templates/types";
-import EditingComponent from "@/components/editingComponent";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import EditingComponent, { type MobileTab } from "@/components/editingComponent";
+import AiPromptDialog from "@/components/AiPromptDialog";
+import { useTitle } from "@/lib/useTitle";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-export default function Editor() {
-  const { templateId } = useParams();
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("edit");
-  const [template, setTemplate] = useState<Template | null>(null);
-  const [readmeData, setReadmeData] = useState<Record<string, string>>({});
-  const [savedDrafts, setSavedDrafts] = useLocalStorage<Record<string, Record<string, string>>>("readme-drafts", {});
-  const [isSaved, setIsSaved] = useState(false);
-  
-  // Use ref to track if initial load has happened to prevent re-runs
-  const isInitialized = useRef(false);
+type Drafts = Record<string, Record<string, string>>;
 
-  // Load template on mount - only runs once per templateId
-  useEffect(() => {
-    if (!templateId) {
-      navigate("/templates");
-      return;
-    }
+const defaults = (t: Template) => Object.fromEntries(t.sections.flatMap((s) => s.fields.map((f) => [f.id, f.defaultValue ?? ""])));
 
-    const loadedTemplate = getTemplate(templateId);
-    if (!loadedTemplate) {
-      navigate("/templates");
-      return;
-    }
+const STEPS: [string, React.ReactNode][] = [
+  ["Create a repository named after your username", <>If you are <code className="rounded bg-muted px-1.5 py-0.5 text-xs">octocat</code>, the repo is <code className="rounded bg-muted px-1.5 py-0.5 text-xs">octocat/octocat</code>.</>],
+  ["Make it public", "Profile READMEs only show from public repositories."],
+  ["Add a README.md", "Tick “Add a README file” when you create it, or add one afterwards."],
+  ["Paste and commit", "Copy the markdown from here into README.md and commit. It appears on your profile right away."],
+];
 
-    // Only initialize data on first mount or when templateId changes
-    if (!isInitialized.current || template?.id !== loadedTemplate.id) {
-      setTemplate(loadedTemplate);
+function HowTo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" className="gap-1.5 rounded-full px-3 text-muted-foreground">
+          <HelpCircle className="size-4" />
+          <span className="hidden md:inline">How to publish</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-left text-lg">Put it on your GitHub profile</DialogTitle>
+          <DialogDescription asChild>
+            <ol className="mt-4 space-y-5 text-left text-sm text-muted-foreground">
+              {STEPS.map(([title, body], i) => (
+                <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-x-2">
+                  <span className="font-mono text-xs leading-5 text-primary-ink">{String(i + 1).padStart(2, "0")}</span>
+                  <span>
+                    <strong className="block font-medium text-foreground">{title}</strong>
+                    <span className="mt-1 block">{body}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-      // Check if there's a saved draft for this template
-      const savedDraft = savedDrafts[templateId];
-      
-      if (savedDraft) {
-        // Load from saved draft
-        setReadmeData(savedDraft);
-      } else {
-        // Initialize readmeData with default values from template fields
-        const initialData: Record<string, string> = {};
-        Object.values(loadedTemplate.sections).forEach(section => {
-          section.fields.forEach(field => {
-            initialData[field.id] = field.defaultValue || "";
-          });
-        });
-        setReadmeData(initialData);
-      }
-      
-      isInitialized.current = true;
-    }
-  }, [templateId, navigate]);
+function Workspace({ template }: { template: Template }) {
+  useTitle(`${template.name} – GitHub Profile README Template | GitIntro`);
+  const [drafts, setDrafts] = useLocalStorage<Drafts>("readme-drafts", {});
+  // The draft is read once; after that this state is the source and autosave writes it back
+  const [data, setData] = useState<Record<string, string>>(() => ({ ...defaults(template), ...drafts[template.id] }));
+  const [saved, setSaved] = useState(true);
+  const [tab, setTab] = useState<MobileTab>("edit");
 
-  const handleInputChange = useCallback((field: string, value: string) => {
-    setReadmeData(prev => ({ ...prev, [field]: value }));
+  const onChange = useCallback((field: string, value: string) => {
+    setData((d) => ({ ...d, [field]: value }));
+    setSaved(false);
   }, []);
 
-  const markdown = useMemo(() => {
-    if (!template) return "";
-    return template.generateMarkdown(readmeData);
-  }, [template, readmeData]);
+  useEffect(() => {
+    if (saved) return;
+    const t = setTimeout(() => {
+      setDrafts((all) => ({ ...all, [template.id]: data }));
+      setSaved(true);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [data, saved, setDrafts, template.id]);
 
-  const handleDownload = useCallback(() => {
-    const blob = new Blob([markdown], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'README.md';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast.success("README.md download started");
-  }, [markdown]);
+  const markdown = useMemo(() => template.generateMarkdown(data), [template, data]);
 
-  const handleCopy = useCallback(() => {
+  const copy = useCallback(() => {
     navigator.clipboard.writeText(markdown);
     toast.success("Copied to clipboard");
   }, [markdown]);
 
-  const handleSave = useCallback(() => {
-    if (!templateId) return;
-    
-    // Save current readmeData to local storage
-    setSavedDrafts(prev => ({
-      ...prev,
-      [templateId]: readmeData
-    }));
-    
-    // Show save indicator
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2000);
-    toast.success("Draft saved successfully");
-  }, [templateId, readmeData, setSavedDrafts]);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "README.md" });
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("README.md downloaded");
+  };
+
+  const reset = () => {
+    const prev = data;
+    setData(defaults(template));
+    setSaved(false);
+    toast("Draft cleared", { action: { label: "Undo", onClick: () => (setData(prev), setSaved(false)) } });
+  };
 
   return (
-    <div className="h-screen py-18 flex flex-col bg-background text-foreground overflow-hidden">
-      {/* Top Bar */}
-      <div className="border-b border-border bg-background">
-        <div className="px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate("/templates")}
-              className="gap-1 sm:gap-2 px-2 sm:px-3"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Back</span>
-            </Button>
-            <div className="h-6 w-px bg-border hidden sm:block" />
-            <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 text-xs hidden md:inline-flex">
-              Step 2 of 2: Editor
-            </Badge>
-            <span className="text-xs sm:text-sm font-medium text-foreground capitalize truncate">{templateId} template</span>
-          </div>
-          <div className="flex gap-1 sm:gap-2">
-            <Button variant="outline" size="sm" onClick={handleCopy} className="px-2 sm:px-3">
-              <Copy className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Copy</span>
-            </Button>
-            <Tooltip>
-              <TooltipTrigger>
-                <Button variant="outline" size="sm" onClick={handleSave} className="px-2 sm:px-3">
-                  <Save className="w-4 h-4 sm:mr-2" />
-                  <span className="hidden sm:inline">{isSaved ? "Saved!" : "Save Draft"}</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Saves your progress in the browser</TooltipContent>
-            </Tooltip>
-            <Button size="sm" onClick={handleDownload} className="gap-1 sm:gap-2 px-2 sm:px-3">
-              <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">Download</span>
-            </Button>
-            <Dialog>
-              <DialogTrigger>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <CircleQuestionMark className="w-5 h-5 mt-1" />
-                  </TooltipTrigger>
-                  <TooltipContent>Saves your progress in the browser</TooltipContent>
-                </Tooltip>
-              </DialogTrigger>
-              <DialogContent className="max-w-lg">
-                <DialogHeader>
-                  <DialogTitle className="text-xl text-left">How to Add README to Your GitHub Profile</DialogTitle>
-                  <DialogDescription asChild>
-                    <div className="space-y-4 text-sm text-muted-foreground text-left">
-                      <p>Follow these steps to display your README on your GitHub profile:</p>
-                      
-                      <ol className="list-decimal list-inside space-y-3">
-                        <li>
-                          <strong className="text-foreground">Create a special repository</strong>
-                          <p className="ml-5 mt-1">Create a new repository with the <strong>same name as your GitHub username</strong>. For example, if your username is <code className="bg-muted px-1.5 py-0.5 rounded text-xs">johndoe</code>, create a repo named <code className="bg-muted px-1.5 py-0.5 rounded text-xs">johndoe</code>.</p>
-                        </li>
-                        <li>
-                          <strong className="text-foreground">Make it public</strong>
-                          <p className="ml-5 mt-1">Ensure the repository visibility is set to <strong>Public</strong>.</p>
-                        </li>
-                        <li>
-                          <strong className="text-foreground">Initialize with a README</strong>
-                          <p className="ml-5 mt-1">Check the option "Add a README file" when creating the repo, or create a <code className="bg-muted px-1.5 py-0.5 rounded text-xs">README.md</code> file manually.</p>
-                        </li>
-                        <li>
-                          <strong className="text-foreground">Add your content</strong>
-                          <p className="ml-5 mt-1">Copy the markdown from this editor and paste it into your README.md file.</p>
-                        </li>
-                        <li>
-                          <strong className="text-foreground">Commit and push</strong>
-                          <p className="ml-5 mt-1">Save and commit your changes. Your profile README will appear on your GitHub profile page!</p>
-                        </li>
-                      </ol>
-
-                      <div className="bg-primary/5 border border-primary/20 rounded-md p-3 mt-4">
-                        <p className="text-primary text-xs">
-                          💡 <strong>Tip:</strong> You can edit your profile README anytime by updating the README.md file in your special repository.
-                        </p>
-                      </div>
-                    </div>
-                  </DialogDescription>
-                </DialogHeader>
-              </DialogContent>
-            </Dialog>
+    <div className="flex h-dvh flex-col overflow-hidden bg-background pt-16 text-foreground">
+      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link to="/templates" aria-label="Back to templates" className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+            <ArrowLeft className="size-4" />
+          </Link>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{template.name}</p>
+            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground" aria-live="polite">
+              <span className={`size-1.5 rounded-full transition-colors ${saved ? "bg-primary" : "bg-muted-foreground/50"}`} />
+              {saved ? "Draft saved in this browser" : "Saving…"}
+            </p>
           </div>
         </div>
+        <div className="flex items-center gap-1">
+          <AiPromptDialog template={template} data={data} onLoadMarkdown={(md) => onChange("markdown", md)} />
+          <HowTo />
+          <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5 rounded-full px-3 text-muted-foreground" aria-label="Clear draft">
+            <RotateCcw className="size-4" />
+            <span className="hidden md:inline">Clear</span>
+          </Button>
+          <Button size="sm" onClick={download} className="ml-1 gap-1.5 rounded-full px-4">
+            <Download className="size-4" />
+            <span className="hidden sm:inline">Download</span>
+          </Button>
+        </div>
       </div>
-      
 
-      {/* Main Editor Layout - Split View */}
-      <EditingComponent
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        template={template}
-        readmeData={readmeData}
-        handleInputChange={handleInputChange}
-        markdown={markdown}
-        handleCopy={handleCopy}
-      />
+      <EditingComponent template={template} data={data} onChange={onChange} markdown={markdown} onCopy={copy} mobileTab={tab} />
+
+      {/* Phones: one pane at a time */}
+      <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center lg:hidden">
+        <div className="relative grid grid-cols-3 rounded-full bg-background/85 p-1 text-[13px] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.4)] ring-1 ring-border backdrop-blur-md">
+          <span
+            className="absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-foreground transition-transform duration-300 ease-out"
+            style={{ transform: `translateX(${["edit", "preview", "markdown"].indexOf(tab) * 100}%)` }}
+          />
+          {(["edit", "preview", "markdown"] as const).map((t) => (
+            <button key={t} onClick={() => setTab(t)} className={`relative z-10 px-5 py-2 capitalize transition-colors ${tab === t ? "text-background" : "text-muted-foreground"}`}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
+}
+
+export default function Editor() {
+  const { templateId } = useParams();
+  const template = templateId ? getTemplate(templateId) : undefined;
+  if (!template) return <Navigate to="/templates" replace />;
+  // key: a fresh workspace (and draft read) per template
+  return <Workspace key={template.id} template={template} />;
 }

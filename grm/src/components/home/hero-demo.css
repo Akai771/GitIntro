@@ -1,0 +1,291 @@
+/* GitIntro editor hero. Transparent stage: the page is the ground. */
+.gi-demo .ss-stage {
+  --ss-font: "Geist", system-ui, sans-serif;
+  --ss-mono: "Geist Mono", ui-monospace, monospace;
+  --gi-gh-bg: #ffffff;
+  --gi-gh-line: #d1d9e0;
+  --gi-gh-text: #1f2328;
+  --gi-gh-muted: #59636e;
+  --gi-g0: #eff2f5;
+  --gi-g1: #aceebb;
+  --gi-g2: #4ac26b;
+  --gi-g3: #2da44e;
+  --gi-g4: #116329;
+  --gi-on-accent: #1a1410;
+  font-family: var(--ss-font);
+  background: transparent;
+  overflow: hidden;
+}
+
+.gi-demo .ss-stage[data-theme="dark"] {
+  --ss-canvas: #141414;
+  --ss-surface: #1b1b1b;
+  --ss-chrome: #1b1b1b;
+  --gi-gh-bg: #0d1117;
+  --gi-gh-line: #3d444d;
+  --gi-gh-text: #f0f6fc;
+  --gi-gh-muted: #9198a1;
+  --gi-g0: #151b23;
+  --gi-g1: #033a16;
+  --gi-g2: #196c2e;
+  --gi-g3: #2ea043;
+  --gi-g4: #56d364;
+  --ss-shadow-hero: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 80px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* Fade crop: the mask lives on a wrapper with room for the shadow; the
+   window runs past the stage and dissolves over its last third */
+.gi-demo .gi-mask {
+  position: absolute;
+  inset: 0;
+  padding: 24px 40px 0;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
+}
+
+.gi-demo .gi-win {
+  width: 100%;
+  height: 640px;
+  box-shadow: var(--ss-shadow-hero);
+}
+
+.gi-demo .ss-stage[data-layout="compact"] .gi-mask { padding: 12px 12px 0; mask-image: linear-gradient(to bottom, #000 88%, transparent 100%); }
+.gi-demo .ss-stage[data-layout="compact"] .gi-win { height: 360px; }
+
+.gi-demo .gi-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ss-surface);
+}
+
+.gi-demo .gi-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--ss-line);
+  flex: none;
+}
+
+.gi-demo .gi-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ss-text-strong);
+}
+.gi-demo .gi-crumb svg { color: var(--ss-icon-faint); }
+.gi-demo .gi-crumb__dim { color: var(--ss-text); font-weight: 400; }
+
+.gi-demo .gi-actions { display: flex; gap: 8px; }
+.gi-demo .ss-stage[data-layout="compact"] .gi-bar { padding-left: 16px; }
+.gi-demo .ss-button[data-variant="primary"] { color: var(--gi-on-accent); }
+
+.gi-demo .gi-split {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.gi-demo .ss-stage[data-layout="compact"] .gi-split {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+.gi-demo .gi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-right: 1px solid var(--ss-line);
+}
+
+.gi-demo .ss-stage[data-layout="compact"] .gi-form {
+  border-right: 0;
+  border-bottom: 1px solid var(--ss-line);
+  gap: 12px;
+  padding: 16px;
+}
+
+.gi-demo .gi-section {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ss-text-faint);
+  font-family: var(--ss-mono);
+}
+
+.gi-demo .gi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ss-text);
+  margin-bottom: -8px;
+}
+
+.gi-demo .gi-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gi-demo .gi-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ss-text);
+  box-shadow: inset 0 0 0 1px var(--ss-line);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gi-demo .gi-tag[data-hover] { background: var(--ss-ink-1); }
+
+.gi-demo .gi-tag[data-on] {
+  background: var(--ss-accent-soft);
+  color: var(--ss-text-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ss-accent) 55%, transparent);
+}
+
+.gi-demo .gi-area {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: var(--ss-radius-md, 8px);
+  box-shadow: inset 0 0 0 1px var(--ss-line);
+}
+
+/* The README, as GitHub draws it */
+.gi-demo .gi-preview {
+  padding: 24px 28px;
+  background: var(--ss-canvas);
+  min-width: 0;
+}
+
+.gi-demo .ss-stage[data-layout="compact"] .gi-preview { padding: 12px; }
+.gi-demo .ss-stage[data-layout="compact"] .gi-badges { margin-top: 14px; height: 20px; }
+
+.gi-demo .gi-readme {
+  border-radius: 8px;
+  background: var(--gi-gh-bg);
+  box-shadow: 0 0 0 1px var(--gi-gh-line);
+  color: var(--gi-gh-text);
+  overflow: hidden;
+}
+
+.gi-demo .gi-readme__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--gi-gh-line);
+  color: var(--gi-gh-text);
+}
+.gi-demo .gi-readme__head svg { color: var(--gi-gh-muted); }
+
+.gi-demo .gi-readme__body { padding: 20px 16px 28px; }
+.gi-demo .ss-stage[data-layout="compact"] .gi-readme__body { padding: 16px; }
+.gi-demo .ss-stage[data-layout="compact"] .gi-readme__head { padding: 0 16px; }
+
+.gi-demo .gi-h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gi-gh-line);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.gi-demo .ss-stage[data-layout="compact"] .gi-h1 { font-size: 19px; min-height: 26px; gap: 6px; }
+
+.gi-demo .gi-wave {
+  display: inline-block;
+  transform-origin: 70% 80%;
+  animation: gi-wave 0.9s ease 1;
+}
+
+@keyframes gi-wave {
+  0% { transform: rotate(0) scale(0.6); opacity: 0; }
+  100% { transform: rotate(0); }
+  25% { transform: rotate(14deg); }
+  60% { transform: rotate(-8deg); }
+}
+
+.gi-demo .gi-sub {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--gi-gh-muted);
+}
+
+.gi-demo .gi-h2 {
+  margin-top: 22px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gi-gh-line);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.gi-demo .ss-stage[data-layout="compact"] .gi-h2 { font-size: 14px; margin-top: 16px; }
+
+.gi-demo .gi-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  height: 24px;
+}
+
+.gi-demo .gi-badges img { height: 24px; width: auto; display: block; flex: none; border-radius: 3px; }
+.gi-demo .ss-stage[data-layout="compact"] .gi-badges img { height: 20px; }
+
+/* A badge arrives by opening its own width, so its neighbors never jump */
+.gi-demo .gi-slot {
+  display: inline-flex;
+  max-width: 0;
+  margin-left: -6px;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), margin 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease;
+}
+
+.gi-demo .gi-slot[data-show] {
+  max-width: 120px;
+  margin-left: 0;
+  opacity: 1;
+  transition: max-width 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), margin 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease 0.15s;
+}
+
+.gi-demo .gi-lines { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+
+.gi-demo .gi-graph {
+  display: grid;
+  grid-template-columns: repeat(26, 12px);
+  grid-template-rows: repeat(5, 12px);
+  grid-auto-flow: column;
+  gap: 3px;
+  margin-top: 26px;
+}
+
+.gi-demo .gi-graph i { border-radius: 2px; background: var(--gi-g0); outline: 1px solid rgba(0, 0, 0, 0.04); outline-offset: -1px; }
+.gi-demo .gi-graph i[data-l="1"] { background: var(--gi-g1); }
+.gi-demo .gi-graph i[data-l="2"] { background: var(--gi-g2); }
+.gi-demo .gi-graph i[data-l="3"] { background: var(--gi-g3); }
+.gi-demo .gi-graph i[data-l="4"] { background: var(--gi-g4); }
+
+.gi-demo .gi-rest { position: absolute; left: 980px; top: 556px; width: 1px; height: 1px; }
+.gi-demo .ss-stage[data-layout="compact"] .gi-rest { left: 330px; top: 318px; }

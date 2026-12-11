@@ -1,4 +1,7 @@
 import type { Template } from "./types";
+import { field, socials } from "./shared";
+
+const NETWORKS = ["youtube", "twitch", "twitter", "bluesky", "instagram", "tiktok", "linkedin", "medium", "devto"];
 
 export const socialTemplate: Template = {
   id: "social",
@@ -8,25 +11,12 @@ export const socialTemplate: Template = {
     {
       id: "header",
       title: "Header",
-      icon: "👋",
+      icon: "👤",
       order: 1,
       fields: [
-        {
-          id: "name",
-          label: "Your Name",
-          type: "text",
-          placeholder: "Taylor Connect",
-          defaultValue: "",
-          required: true
-        },
-        {
-          id: "bio",
-          label: "Bio",
-          type: "textarea",
-          placeholder: "Content creator, community builder, and tech enthusiast",
-          defaultValue: ""
-        }
-      ]
+        { ...field("name", "Your Name", "text", "Ada Okafor"), required: true },
+        field("bio", "Bio", "textarea", "I make videos about building small web apps, and run a community for people learning to code."),
+      ],
     },
     {
       id: "socials",
@@ -34,202 +24,81 @@ export const socialTemplate: Template = {
       icon: "🌐",
       order: 2,
       fields: [
-        {
-          id: "twitter",
-          label: "Twitter/X Username",
-          type: "text",
-          placeholder: "taylorconnect",
-          defaultValue: ""
-        },
-        {
-          id: "youtube",
-          label: "YouTube Channel",
-          type: "text",
-          placeholder: "UCxxxxxxxxxx",
-          defaultValue: ""
-        },
-        {
-          id: "instagram",
-          label: "Instagram Username",
-          type: "text",
-          placeholder: "taylorconnect",
-          defaultValue: ""
-        },
-        {
-          id: "tiktok",
-          label: "TikTok Username",
-          type: "text",
-          placeholder: "@taylorconnect",
-          defaultValue: ""
-        },
-        {
-          id: "linkedin",
-          label: "LinkedIn Username",
-          type: "text",
-          placeholder: "taylorconnect",
-          defaultValue: ""
-        }
-      ]
+        field("youtube", "YouTube", "text", "@handle or full URL"),
+        field("twitch", "Twitch", "text", "username or full URL"),
+        field("twitter", "X / Twitter", "text", "username or full URL"),
+        field("bluesky", "Bluesky", "text", "you.bsky.social or full URL"),
+        field("instagram", "Instagram", "text", "username or full URL"),
+        field("tiktok", "TikTok", "text", "@handle or full URL"),
+        field("linkedin", "LinkedIn", "text", "username or full URL"),
+      ],
     },
     {
       id: "communities",
-      title: "Communities",
+      title: "Community",
       icon: "💬",
       order: 3,
       fields: [
-        {
-          id: "discord",
-          label: "Discord Server",
-          type: "url",
-          placeholder: "https://discord.gg/invite",
-          defaultValue: ""
-        },
-        {
-          id: "discord_members",
-          label: "Discord Members Count",
-          type: "text",
-          placeholder: "5,000+",
-          defaultValue: ""
-        },
-        {
-          id: "community_desc",
-          label: "Community Description",
-          type: "textarea",
-          placeholder: "Join our community of creators and developers...",
-          defaultValue: ""
-        }
-      ]
+        field("discord", "Discord Invite", "url", "https://discord.gg/your-invite"),
+        field("discord_members", "Member Count", "text", "2,400"),
+        field("community_desc", "Community Description", "textarea", "A friendly place to ask questions, share what you're building and find people to pair with."),
+      ],
     },
     {
       id: "content",
-      title: "Content & Platforms",
+      title: "Writing",
       icon: "📺",
       order: 4,
       fields: [
-        {
-          id: "twitch",
-          label: "Twitch Username",
-          type: "text",
-          placeholder: "taylorconnect",
-          defaultValue: ""
-        },
-        {
-          id: "medium",
-          label: "Medium Username",
-          type: "text",
-          placeholder: "@taylorconnect",
-          defaultValue: ""
-        },
-        {
-          id: "devto",
-          label: "Dev.to Username",
-          type: "text",
-          placeholder: "taylorconnect",
-          defaultValue: ""
-        }
-      ]
+        field("medium", "Medium", "text", "@handle or full URL"),
+        field("devto", "DEV", "text", "username or full URL"),
+      ],
     },
     {
       id: "stats",
-      title: "Social Stats",
+      title: "Reach",
       icon: "📊",
       order: 5,
       fields: [
-        {
-          id: "followers",
-          label: "Total Followers",
-          type: "text",
-          placeholder: "50K+",
-          defaultValue: ""
-        },
-        {
-          id: "views",
-          label: "Content Views",
-          type: "text",
-          placeholder: "1M+",
-          defaultValue: ""
-        }
-      ]
-    }
+        field("followers", "Followers", "text", "48K", "Across all platforms"),
+        field("views", "Views", "text", "1.2M"),
+        field("posts", "Videos or Posts", "text", "180"),
+      ],
+    },
   ],
   generateMarkdown: (data) => {
-    let markdown = "";
+    let md = "";
+    if (data.name) md += `# Hey, I'm ${data.name.trim()} 👋\n\n`;
+    if (data.bio) md += `${data.bio.trim()}\n\n`;
 
-    markdown += `# Hey! I'm ${data.name || "Social Connector"} 👋\n\n`;
-    if (data.bio) {
-      markdown += `${data.bio}\n\n`;
-    }
-
-    if (data.followers || data.views) {
-      markdown += `## 📊 Reach\n\n`;
-      const stats = [];
-      if (data.followers) stats.push(`👥 **${data.followers}** Followers`);
-      if (data.views) stats.push(`👀 **${data.views}** Views`);
-      markdown += stats.join(" | ") + `\n\n`;
+    const links = socials(data, NETWORKS);
+    if (links.length) {
+      md += links
+        .map((s) => `<a href="${s.url}"><img src="https://img.shields.io/badge/${encodeURIComponent(s.label)}-${s.color}?style=for-the-badge&logo=${s.logo}&logoColor=white" alt="${s.label}" /></a>`)
+        .join("\n");
+      md += `\n\n`;
     }
 
-    markdown += `## 🌐 Find Me On\n\n`;
-    markdown += `<p align="center">\n`;
-    
-    if (data.twitter) {
-      markdown += `  <a href="https://twitter.com/${data.twitter}">\n`;
-      markdown += `    <img src="https://img.shields.io/badge/Twitter-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white" />\n`;
-      markdown += `  </a>\n`;
+    const reach = [
+      ["Followers", data.followers],
+      ["Views", data.views],
+      ["Posts", data.posts],
+    ].filter(([, v]) => v?.trim());
+    if (reach.length) {
+      md += `| ${reach.map(([k]) => k).join(" | ")} |\n| ${reach.map(() => ":---:").join(" | ")} |\n| ${reach.map(([, v]) => `**${v!.trim()}**`).join(" | ")} |\n\n`;
     }
-    
-    if (data.youtube) {
-      markdown += `  <a href="https://youtube.com/channel/${data.youtube}">\n`;
-      markdown += `    <img src="https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" />\n`;
-      markdown += `  </a>\n`;
-    }
-    
-    if (data.instagram) {
-      markdown += `  <a href="https://instagram.com/${data.instagram}">\n`;
-      markdown += `    <img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" />\n`;
-      markdown += `  </a>\n`;
-    }
-    
-    if (data.tiktok) {
-      markdown += `  <a href="https://tiktok.com/${data.tiktok}">\n`;
-      markdown += `    <img src="https://img.shields.io/badge/TikTok-000000?style=for-the-badge&logo=tiktok&logoColor=white" />\n`;
-      markdown += `  </a>\n`;
-    }
-    
-    if (data.linkedin) {
-      markdown += `  <a href="https://linkedin.com/in/${data.linkedin}">\n`;
-      markdown += `    <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" />\n`;
-      markdown += `  </a>\n`;
-    }
-    
-    markdown += `</p>\n\n`;
+    if (md) md = `<div align="center">\n\n${md}</div>\n\n`;
 
     if (data.discord || data.community_desc) {
-      markdown += `## 💬 Join Our Community\n\n`;
-      if (data.community_desc) {
-        markdown += `${data.community_desc}\n\n`;
-      }
+      md += `## 💬 Join the community\n\n`;
+      if (data.community_desc) md += `${data.community_desc.trim()}\n\n`;
       if (data.discord) {
-        markdown += `[![Discord](https://img.shields.io/badge/Discord-Join_Server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](${data.discord})`;
-        if (data.discord_members) {
-          markdown += ` **${data.discord_members} Members**`;
-        }
-        markdown += `\n\n`;
+        const label = data.discord_members ? `${data.discord_members.trim()} members` : "Join server";
+        md += `[![Discord](https://img.shields.io/badge/Discord-${encodeURIComponent(label.replace(/-/g, "--"))}-5865F2?style=for-the-badge&logo=discord&logoColor=white)](${data.discord.trim()})\n\n`;
       }
     }
 
-    const platforms = [];
-    if (data.twitch) platforms.push(`🎮 [Twitch](https://twitch.tv/${data.twitch})`);
-    if (data.medium) platforms.push(`✍️ [Medium](https://medium.com/${data.medium})`);
-    if (data.devto) platforms.push(`📝 [Dev.to](https://dev.to/${data.devto})`);
-    
-    if (platforms.length > 0) {
-      markdown += `## 📺 More Content\n\n`;
-      markdown += platforms.join(" | ") + `\n\n`;
-    }
-
-    markdown += `---\n\n`;
-    markdown += `<p align="center">💙 Thanks for stopping by!</p>\n`;
-
-    return markdown;
-  }
+    if (data.name) md += `<p align="center"><sub>Thanks for stopping by.</sub></p>\n`;
+    return md;
+  },
 };
